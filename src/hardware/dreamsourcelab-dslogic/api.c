@@ -54,6 +54,26 @@ static const struct dslogic_profile supported_device[] = {
 		DSLOGIC_CAPS_ADF4360 | DSLOGIC_CAPS_USB30, "DreamSourceLab", "DSLogic", 
 		2ULL * 1024ULL * 1024ULL * 1024ULL, 40,
 		1024, SR_MHZ(500), SR_MHZ(500), SR_GHZ(1), 5},
+	/* DreamSourceLab DSLogic Plus V2*/
+	{ 0x2a0e, 0x0030, "DreamSourceLab", "DSLogic Plus V2", NULL,
+    	"dreamsourcelab-dslogic-plus-fx2.fw",
+		CAPS_FEATURE_SECURITY, "DreamSourceLab", "DSLogic", 256 * 1024 * 1024, 100,
+		512, SR_MHZ(100), SR_MHZ(200), SR_MHZ(400), 1},
+	/* DreamSourceLab DSLogic Basic V2*/
+	{ 0x2a0e, 0x0031, "DreamSourceLab", "DSLogic Basic V2", NULL,
+    	"dreamsourcelab-dslogic-basic-fx2.fw",
+		CAPS_FEATURE_SECURITY, "DreamSourceLab", "DSLogic", 256 * 1024 * 1024, 100,
+		512, SR_MHZ(100), SR_MHZ(200), SR_MHZ(400), 1},
+	/* DreamSourceLab DSLogic Plus V3*/
+	{ 0x2a0e, 0x0034, "DreamSourceLab", "DSLogic Plus V3", NULL,
+    	"dreamsourcelab-dslogic-plus-fx2.fw",
+		CAPS_FEATURE_SECURITY, "DreamSourceLab", "DSLogic", 256 * 1024 * 1024, 100,
+		512, SR_MHZ(100), SR_MHZ(200), SR_MHZ(400), 1},
+	/* DreamSourceLab DSLogic Basic V3*/
+	{ 0x2a0e, 0x0035, "DreamSourceLab", "DSLogic Basic V3", NULL,
+    	"dreamsourcelab-dslogic-basic-fx2.fw",
+		CAPS_FEATURE_SECURITY, "DreamSourceLab", "DSLogic", 256 * 1024 * 1024, 100,
+		512, SR_MHZ(100), SR_MHZ(200), SR_MHZ(400), 1},
 
 	ALL_ZERO
 };
@@ -335,7 +355,6 @@ static int dev_open(struct sr_dev_inst *sdi)
 
 	devc = sdi->priv;
 	usb = sdi->conn;
-
 	/*
 	 * If the firmware was recently uploaded, wait up to MAX_RENUM_DELAY_MS
 	 * milliseconds for the FX2 to renumerate.
@@ -371,6 +390,7 @@ static int dev_open(struct sr_dev_inst *sdi)
 	}
 
 	ret = libusb_claim_interface(usb->devhdl, USB_INTERFACE);
+	
 	if (ret != 0) {
 		switch (ret) {
 		case LIBUSB_ERROR_BUSY:
@@ -403,6 +423,24 @@ static int dev_open(struct sr_dev_inst *sdi)
 		ret = dslogic_set_voltage_threshold(sdi, devc->cur_threshold);
 	}
 	devc->continuous_mode = TRUE;
+
+	 // check security
+    uint16_t encryption[SECU_STEPS];
+    ret = dsl_wr_reg(sdi, CTR0_ADDR, bmNONE); // dessert clear
+    if (dsl_rd_nvm(sdi, (unsigned char *)encryption, SECU_EEP_ADDR, SECU_STEPS*2) != SR_OK) {
+        sr_err("%s:%d, Read EEPROM content failed!",
+            __func__, __LINE__);
+        return SR_ERR;
+    }
+
+    if (devc->profile->dev_caps & CAPS_FEATURE_SECURITY) {
+        ret = dsl_secuCheck(sdi, encryption, SECU_STEPS);
+        if (ret != SR_OK){
+            sr_err("Security check failed!");
+        } else {
+            sr_err("Security check pass!");
+        }
+    }
 
 	return ret;
 }

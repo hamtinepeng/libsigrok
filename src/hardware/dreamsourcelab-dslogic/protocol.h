@@ -54,9 +54,28 @@
 #define DSLOGIC_PLUS_FPGA_FIRMWARE "dreamsourcelab-dslogic-plus-fpga.fw"
 #define DSLOGIC_BASIC_FPGA_FIRMWARE "dreamsourcelab-dslogic-basic-fpga.fw"
 #define DSLOGIC_U3PRO16_FPGA_FIRMWARE "dreamsourcelab-dslogic-u3pro16-fpga.fw"
+#define DSLOGIC_PLUS_V2_FPGA_FIRMWARE "dreamsourcelab-dslogic-plus-v2-fpga.fw"
+#define DSLOGIC_BASIC_V2_FPGA_FIRMWARE "dreamsourcelab-dslogic-basic-v2-fpga.fw"
+#define DSLOGIC_PLUS_V3_FPGA_FIRMWARE "dreamsourcelab-dslogic-plus-v3-fpga.fw"
+#define DSLOGIC_BASIC_V3_FPGA_FIRMWARE "dreamsourcelab-dslogic-basic-v3-fpga.fw"
 
+#define CAPS_MODE_LOGIC	(1 << 0)
 #define DSLOGIC_CAPS_ADF4360 (1 << 8)
 #define DSLOGIC_CAPS_USB30   (1 << 7)
+#define CAPS_FEATURE_SECURITY (1 << 14)
+
+#define bmSECU_READY	(1 << 3)
+#define bmSECU_PASS		(1 << 4)
+#define SECU_STEPS		8
+#define SECU_START		0x0513
+#define SECU_CHECK		0x0219
+#define SECU_EEP_ADDR	0x3C00
+#define SECU_TRY_CNT	8
+
+#define SEC_CTRL_ADDR 0x73
+#define SEC_DATA_ADDR 0x75
+#define CTR0_ADDR 0x70
+#define bmNONE          0
 
 enum dslogic_operation_modes {
 	DS_OP_NORMAL,
@@ -179,4 +198,10 @@ SR_PRIV struct dev_context *dslogic_dev_new(void);
 SR_PRIV int dslogic_acquisition_start(const struct sr_dev_inst *sdi);
 SR_PRIV int dslogic_acquisition_stop(struct sr_dev_inst *sdi);
 
+SR_PRIV int dsl_wr_reg(const struct sr_dev_inst *sdi, uint8_t addr, uint8_t value);
+SR_PRIV int dsl_rd_reg(const struct sr_dev_inst *sdi, uint8_t addr, uint8_t *value);
+SR_PRIV int dsl_rd_nvm(const struct sr_dev_inst *sdi, unsigned char *ctx, uint16_t addr, uint8_t len);
+
+
+SR_PRIV int dsl_secuCheck(const struct sr_dev_inst *sdi, uint16_t* encryption, int steps);
 #endif
