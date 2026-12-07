@@ -1016,8 +1016,18 @@ SR_PRIV int dslogic_set_voltage_threshold(const struct sr_dev_inst *sdi, double 
 	int ret;
 	struct dev_context *const devc = sdi->priv;
 	const struct sr_usb_dev_inst *const usb = sdi->conn;
-	const uint8_t value = (threshold / 5.0) * 255;
-	const uint16_t cmd = value | (DS_ADDR_VTH << 8);
+	uint8_t value;
+	uint16_t cmd;
+
+	if (devc->api_version == DS_API_V1)
+		value = (threshold / 5.0) * 255;
+	else if (devc->profile->dev_caps & CAPS_FEATURE_MAX25_VTH)
+		/* Same scaling as DSView: vth / 3.3 * (1.0 / 2.0) * 255 */
+		value = (threshold / 3.3) * (1.0 / 2.0) * 255;
+	else
+		/* Same scaling as DSView: vth / 3.3 * (1.5 / 2.5) * 255 */
+		value = (threshold / 3.3) * (1.5 / 2.5) * 255;
+	cmd = value | (DS_ADDR_VTH << 8);
 
 	/* Send the control command. */
 	if (devc->api_version == DS_API_V1) {

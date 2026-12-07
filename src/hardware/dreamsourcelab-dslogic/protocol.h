@@ -62,6 +62,8 @@
 #define CAPS_MODE_LOGIC	(1 << 0)
 #define DSLOGIC_CAPS_ADF4360 (1 << 8)
 #define DSLOGIC_CAPS_USB30   (1 << 7)
+/* Threshold DAC scaled for 2.5V max (Pango-based boards). */
+#define CAPS_FEATURE_MAX25_VTH (1 << 13)
 #define CAPS_FEATURE_SECURITY (1 << 14)
 
 #define bmSECU_READY	(1 << 3)

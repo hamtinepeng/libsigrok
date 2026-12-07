@@ -57,22 +57,22 @@ static const struct dslogic_profile supported_device[] = {
 	/* DreamSourceLab DSLogic Plus V2*/
 	{ 0x2a0e, 0x0030, "DreamSourceLab", "DSLogic Plus V2", NULL,
     	"dreamsourcelab-dslogic-plus-fx2.fw",
-		CAPS_FEATURE_SECURITY, "DreamSourceLab", "DSLogic", 256 * 1024 * 1024, 100,
+		CAPS_FEATURE_SECURITY | CAPS_FEATURE_MAX25_VTH, "DreamSourceLab", "DSLogic", 256 * 1024 * 1024, 100,
 		512, SR_MHZ(100), SR_MHZ(200), SR_MHZ(400), 1},
 	/* DreamSourceLab DSLogic Basic V2*/
 	{ 0x2a0e, 0x0031, "DreamSourceLab", "DSLogic Basic V2", NULL,
     	"dreamsourcelab-dslogic-basic-fx2.fw",
-		CAPS_FEATURE_SECURITY, "DreamSourceLab", "DSLogic", 256 * 1024 * 1024, 100,
+		CAPS_FEATURE_SECURITY | CAPS_FEATURE_MAX25_VTH, "DreamSourceLab", "DSLogic", 256 * 1024 * 1024, 100,
 		512, SR_MHZ(100), SR_MHZ(200), SR_MHZ(400), 1},
 	/* DreamSourceLab DSLogic Plus V3*/
 	{ 0x2a0e, 0x0034, "DreamSourceLab", "DSLogic Plus V3", NULL,
     	"dreamsourcelab-dslogic-plus-fx2.fw",
-		CAPS_FEATURE_SECURITY, "DreamSourceLab", "DSLogic", 256 * 1024 * 1024, 100,
+		CAPS_FEATURE_SECURITY | CAPS_FEATURE_MAX25_VTH, "DreamSourceLab", "DSLogic", 256 * 1024 * 1024, 100,
 		512, SR_MHZ(100), SR_MHZ(200), SR_MHZ(400), 1},
 	/* DreamSourceLab DSLogic Basic V3*/
 	{ 0x2a0e, 0x0035, "DreamSourceLab", "DSLogic Basic V3", NULL,
     	"dreamsourcelab-dslogic-basic-fx2.fw",
-		CAPS_FEATURE_SECURITY, "DreamSourceLab", "DSLogic", 256 * 1024 * 1024, 100,
+		CAPS_FEATURE_SECURITY | CAPS_FEATURE_MAX25_VTH, "DreamSourceLab", "DSLogic", 256 * 1024 * 1024, 100,
 		512, SR_MHZ(100), SR_MHZ(200), SR_MHZ(400), 1},
 
 	ALL_ZERO
