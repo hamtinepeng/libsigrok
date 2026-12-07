@@ -424,23 +424,22 @@ static int dev_open(struct sr_dev_inst *sdi)
 	}
 	devc->continuous_mode = TRUE;
 
-	 // check security
-    uint16_t encryption[SECU_STEPS];
-    ret = dsl_wr_reg(sdi, CTR0_ADDR, bmNONE); // dessert clear
-    if (dsl_rd_nvm(sdi, (unsigned char *)encryption, SECU_EEP_ADDR, SECU_STEPS*2) != SR_OK) {
-        sr_err("%s:%d, Read EEPROM content failed!",
-            __func__, __LINE__);
-        return SR_ERR;
-    }
+	if (devc->profile->dev_caps & CAPS_FEATURE_SECURITY) {
+		/* Pango-based boards: unlock the FPGA with the key stored in EEPROM. */
+		uint16_t encryption[SECU_STEPS];
 
-    if (devc->profile->dev_caps & CAPS_FEATURE_SECURITY) {
-        ret = dsl_secuCheck(sdi, encryption, SECU_STEPS);
-        if (ret != SR_OK){
-            sr_err("Security check failed!");
-        } else {
-            sr_err("Security check pass!");
-        }
-    }
+		dsl_wr_reg(sdi, CTR0_ADDR, bmNONE);
+		if (dsl_rd_nvm(sdi, (unsigned char *)encryption, SECU_EEP_ADDR,
+				SECU_STEPS * 2) != SR_OK) {
+			sr_err("Failed to read security key from EEPROM.");
+			return SR_ERR;
+		}
+		ret = dsl_secuCheck(sdi, encryption, SECU_STEPS);
+		if (ret != SR_OK)
+			sr_err("Security check failed.");
+		else
+			sr_dbg("Security check passed.");
+	}
 
 	return ret;
 }
